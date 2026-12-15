@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# ys-android flow 工作流当前工作区指针（/flow:start 写入）
+/.flow/
