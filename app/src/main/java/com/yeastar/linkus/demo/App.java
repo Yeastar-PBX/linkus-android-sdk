@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
+import android.text.TextUtils;
 import android.util.Log;
 
 import com.hjq.toast.ToastUtils;
@@ -55,7 +56,7 @@ public class App extends Application {
             instance = this;
             String projectPath = YlsBaseManager.getInstance().getProjectPath(this);
             String codec = (String) SPUtil.getParam(getContext(), SPUtil.CODEC, "ilbc");
-            YlsInitConfig config = new YlsInitConfig.Builder(projectPath).key("123").supportCallWaiting(true).codeC(codec).build();
+            YlsInitConfig config = new YlsInitConfig.Builder(projectPath).key("123").supportCallWaiting(true).codeC(codec).setPad(false).build();
             YlsBaseManager.getInstance().initYlsSDK(this, config);
             CallManager.getInstance().initCallBack(this);
             NotificationUtils.createNotificationChannel(this);
@@ -80,6 +81,17 @@ public class App extends Application {
                 //退出登录通知
                 @Override
                 public void onLogout(int type) {
+                    Intent intent = new Intent(context, LoginActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                }
+
+                //退出登录通知（带提示文案：WS 1005 多端被踢/超限/异地登录分支）
+                @Override
+                public void onLogout(int type, String message) {
+                    if (!TextUtils.isEmpty(message)) {
+                        ToastUtils.show(message);
+                    }
                     Intent intent = new Intent(context, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(intent);

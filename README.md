@@ -64,11 +64,12 @@ YlsBaseManager.getInstance().initYlsSDK(this, null);
 YlsInitConfig config = new YlsInitConfig.Builder(projectPath)//SDK信息保存地址（包括SDK日志信息的地址）
         .supportCallWaiting(false)//是否支持CallWaiting，默认不支持
         .agc(true)//开启自动增益,默认开启
-        .ec(true)//开启回音消除，默认开启
-        .nc(true)//开启主动降噪，默认开启
+        .ec(true)//开启回音消除,默认开启
+        .nc(true)//开启主动降噪,默认开启
         .setPad(true)//是否pad，不设置的时候由sdk自行判断，如果sdk的判断有误，可自行设置
         .key("")//数据库密码
         .codeC(codec)//sip编码
+        .deviceName("Room-101-Tab1")//多端登录设备名（可选，建议≤64字节），不设置时缺省=系统设备名→BRAND MODEL，见2.3.5
         .build();
 YlsBaseManager.getInstance().initYlsSDK(this, config);
 ```
@@ -272,6 +273,9 @@ public void onCdrChange(int syncResult) {}
 //退出登录通知
 @Override
 public void onLogout(int type) {}
+//退出登录通知（带提示文案，如1005多端被踢/超限/异地登录的区分提示，见2.3.5）
+@Override
+public void onLogout(int type, String message) {}
 //重连成功通知
 @Override
 public void onReconnectSuccess() {}
@@ -283,7 +287,7 @@ public void onRegisterStateChange(int registerStatus, int statusCode) {}
 > 其中退出类型如下
 
 ```
-SdkEventCode.EVENT_USER_RELOGIN://1005 帐号在其他地方登录
+SdkEventCode.EVENT_USER_RELOGIN://1005 帐号在其他地方登录或达到同时注册数上限（多端场景经onLogout(int,String)回调区分被踢/超限/异地登录文案）
 
 SdkEventCode.P_EVENT_DISABLE_LINKUS_APP://20014 linkus被禁用了
 
@@ -303,6 +307,46 @@ SdkEventCode.P_EVENT_SDK_STATUS_CHANGE://20153 sdk状态变更
 
 SdkEventCode.P_EVENT_SDK_ACCESSKEY_CHANGE://20154 sdk accesskey变更
 ```
+
+#### 2.3.5 多端登录（同账号多设备同时在线）
+
+> 支持 P 系列 PBX 23.1 及以上版本（登录返回的 `pApiVersion >= 31`）。同一分机账号可在多台设备上同时登录在线（如酒店客房多平板场景），同时在线数量上限由 PBX 侧配置（可联系技术支持调整，最高 20）。SDK 侧使用方式不变：初始化与登录流程照旧，多端适配自动生效。
+
+> **自动行为（无需额外调用）**
+> 1. 登录请求自动携带本机设备名（`YlsInitConfig.Builder#deviceName()` 指定，缺省=系统设备名→BRAND MODEL）
+> 2. SIP 注册请求自动携带 `Device-Mark`（本机稳定标识）/ `Device-Remark`（设备名）自定义头，服务端据此区分多端设备
+> 3. 登录成功与断线重连成功后，自动向服务端上报本机设备（静默执行，失败不重试、重连后自动再上报）
+> 4. 被其他端踢出或超出同时注册数上限时，经 `onLogout(int, String)` 回调区分文案提示（见2.3.4）
+
+```java
+/**
+ * 是否支持多端登录（判断条件：登录返回的 LoginResultVo.pApiVersion >= 31）
+ */
+public boolean isSupportMultiStation()
+
+/**
+ * 本机设备标识（稳定UUID，卸载重装不变；恢复出厂后会变化）
+ */
+public String getDeviceMark()
+
+/**
+ * 当前生效的设备名（initYlsSDK 时确定：配置口指定 → 系统设备名 → BRAND MODEL）
+ */
+public String getDeviceName()
+```
+
+> 使用方法
+
+```java
+if (YlsMultiStationManager.getInstance().isSupportMultiStation()) {
+    String deviceMark = YlsMultiStationManager.getInstance().getDeviceMark();
+    String deviceName = YlsMultiStationManager.getInstance().getDeviceName();
+}
+```
+
+> 注意：
+> - 多台设备同时在线时，建议各自的 `deviceName` 显式指定以便区分（如 "Room-101-Tab1"）
+> - 同一账号混用不支持多端的旧版本 SDK 时，服务端可能将设备判为同一台导致互踢，多端场景请全部设备使用支持多端的 SDK 版本
 
 ### 2.4 通话相关操作
 
@@ -1142,6 +1186,11 @@ void onCallStateChange(CallStateVo callStateVo);
 > 其他未尽事项可以结合demo来看
 
 ## 3. 更新日志
+- 2026/12/15 更新sdk版本 1.2.16，新增多端登录功能（同账号多设备同时在线，P系列 pApiVersion>=31，见2.3.5）
+  1. 初始化新增 deviceName 配置项，登录/SIP注册/设备上报自动携带设备身份（Device-Mark/Device-Remark）
+  2. 新增 YlsMultiStationManager（多端能力查询 isSupportMultiStation / 设备标识 getDeviceMark / 设备名 getDeviceName）
+  3. SdkCallback 新增 onLogout(int, String) 回调，1005 被踢/超限/异地登录提示区分
+  4. 修复 LoginResultVo 序列化丢失 pApiVersion/supportVersion/supportMultiCall 字段的问题
 - 2026/07/03 更新sdk版本 1.2.12
   1. 修复Android12网络切换监听不可靠问题
   2. demo项目增加对荣耀推送的支持
