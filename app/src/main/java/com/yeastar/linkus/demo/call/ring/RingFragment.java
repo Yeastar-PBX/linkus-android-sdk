@@ -179,20 +179,14 @@ public class RingFragment extends InCallRelatedFragment {
                 new PermissionRequest.PermissionCallback() {
                     @Override
                     public void onSuccessful(List<String> permissions) {
-                        InCallVo inCallVo = YlsCallManager.getInstance().getFirstCall();
-                        if (inCallVo == null) {
-                            CallManager.getInstance().finishAllCall(getContext());
-                            return;
-                        }
-                        if (isConference()) {
-                            answerConference(inCallVo);
-                        } else {
-                            answerCall(inCallVo);
-                        }
+                        doAnswer();
                     }
 
                     @Override
                     public void onFailure(List<String> permissions) {
+                        //锁屏/后台状态下系统权限弹窗无法展示,权限请求会被静默拒绝
+                        //若不兜底接听,通话会一直停留在incoming响铃界面
+                        doAnswer();
                     }
 
                 });
@@ -214,6 +208,19 @@ public class RingFragment extends InCallRelatedFragment {
             rejectConference(inCallVo);
         } else {
             rejectCall(inCallVo);
+        }
+    }
+
+    private void doAnswer() {
+        InCallVo inCallVo = YlsCallManager.getInstance().getFirstCall();
+        if (inCallVo == null) {
+            CallManager.getInstance().finishAllCall(getContext());
+            return;
+        }
+        if (isConference()) {
+            answerConference(inCallVo);
+        } else {
+            answerCall(inCallVo);
         }
     }
 

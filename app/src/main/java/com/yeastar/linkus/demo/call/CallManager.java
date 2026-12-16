@@ -483,7 +483,15 @@ public class CallManager {
     }
 
     public void answerCall(int callId) {
-        PermissionRequest request = new PermissionRequest(CallManager.getInstance().getCallActivity(),
+        Activity callActivity = CallManager.getInstance().getCallActivity();
+        //通话界面可能已被系统回收或锁屏时被finish,PermissionX拿不到有效宿主会异常,此时直接接听
+        if (callActivity == null || callActivity.isDestroyed() || callActivity.isFinishing()) {
+            Log.w(TAG, "answerCall callActivity invalid, answer directly");
+            YlsCallManager.getInstance().answerCall(callId);
+            SoundManager.getInstance().stopPlay();
+            return;
+        }
+        PermissionRequest request = new PermissionRequest(callActivity,
                 new PermissionRequest.PermissionCallback() {
                     @Override
                     public void onSuccessful(List<String> permissions) {
@@ -493,6 +501,10 @@ public class CallManager {
 
                     @Override
                     public void onFailure(List<String> permissions) {
+                        //锁屏/后台状态下系统权限弹窗无法展示,权限请求会被静默拒绝
+                        //若不兜底接听,通话会一直停留在incoming响铃界面
+                        YlsCallManager.getInstance().answerCall(callId);
+                        SoundManager.getInstance().stopPlay();
                     }
 
                 });

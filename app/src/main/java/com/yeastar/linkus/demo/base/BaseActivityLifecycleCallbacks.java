@@ -153,9 +153,14 @@ public class BaseActivityLifecycleCallbacks implements Application.ActivityLifec
                 boolean inCall = CommonUtil.isListNotEmpty(callList)
                         && (TextUtils.isEmpty(callList.getFirst().getConfId()));
                 //防止因为会议室导致的重复创建通话界面导致的register failed, the sensor listeners size has exceeded the maximum limit 128
-                LogUtil.w("jump2Call incall:%b, currIsCallActivity:%b, lastIsCallActivity:%b",
-                        inCall, currIsCallActivity, lastIsCallActivity);
-                if (inCall && !currIsCallActivity && !lastIsCallActivity) {
+                //lastIsCallActivity只代表上一个resume的是通话界面,锁屏退后台时通话界面会被finish,
+                //但WeakReference在GC前仍会返回已销毁的实例,导致来电界面概率性无法再次弹出,这里需确认界面仍然存活
+                Activity lastActivity = App.getInstance().getCurrentActivity();
+                boolean lastCallActivityAlive = lastIsCallActivity && lastActivity != null
+                        && !lastActivity.isDestroyed() && !lastActivity.isFinishing();
+                LogUtil.w("jump2Call incall:%b, currIsCallActivity:%b, lastIsCallActivity:%b, lastCallActivityAlive:%b",
+                        inCall, currIsCallActivity, lastIsCallActivity, lastCallActivityAlive);
+                if (inCall && !currIsCallActivity && !lastCallActivityAlive) {
                     //防止xiaomi vivo手机未打开后台弹出界面权限导致打开应用后该通通话无法再次弹出
                     CallManager.getInstance().realJump2CallActivity(context, null);
                 }
@@ -196,6 +201,11 @@ public class BaseActivityLifecycleCallbacks implements Application.ActivityLifec
     public void onActivityDestroyed(Activity activity) {
         LogUtil.w("Activity lifecycle: %s onDestroyed", activity.getLocalClassName());
         unRegisterCallStateListener();
+        //锁屏退后台时响铃中的通话界面会被finish,若不及时清掉currentActivity,
+        //WeakReference在GC前仍返回该实例,jump2Call会误判通话界面还在而不再弹出,造成来电界面概率性丢失
+        if (App.getInstance().getCurrentActivity() == activity) {
+            App.getInstance().setmCurrentActivity(new WeakReference<>(null));
+        }
     }
 
 }
