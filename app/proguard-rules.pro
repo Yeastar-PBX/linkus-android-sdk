@@ -90,3 +90,21 @@
 -keep class com.huawei.hianalytics.**{*;}
 -keep class com.huawei.updatesdk.**{*;}
 -keep class com.huawei.hms.**{*;}
+# Linkus SDK（demo 以 files('libs/*.aar') 本地依赖，AGP 不应用 AAR 内 consumer proguard rules，
+# 混淆须在此保留——与 linkus-sdk-android/consumer-rules.pro 对齐；2026-12-16 修复在线 CDR 新增类混淆后找不到）
+-keep class com.yeastar.linkus.constant.** {public *;}
+-keep class com.yeastar.linkus.nativecode.** {public *;}
+-keep class com.yeastar.linkus.service.** {public *;}
+-keep class com.yeastar.linkus.service.call.vo.** {*;}
+-keep class com.yeastar.linkus.service.base.vo.** {*;}
+-keep class com.yeastar.linkus.service.multistation.vo.** {*;}
+-keep class com.yeastar.linkus.service.conference.vo.** {*;}
+-keep class com.yeastar.linkus.service.cdr.vo.** {*;}
+-keep class com.yeastar.linkus.utils.** {public *;}
+-keepclassmembers class com.yeastar.linkus.utils.BetterAsyncTask {
+    <methods>;
+}
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+-keeppackagenames com.yeastar.**

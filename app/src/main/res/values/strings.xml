@@ -1269,4 +1269,33 @@
         <item>opus</item>
     </string-array>
 
+    <!-- Online CDR (cdr online call log) -->
+    <string name="cdr_delete_confirm">Delete this record?</string>
+    <string name="cdr_delete_all_confirm">Delete ALL personal call records? This cannot be undone.</string>
+    <string name="cdr_load_failed">Failed to load call records</string>
+    <string name="cdr_operate_failed">Operation failed</string>
+    <string name="cdr_detail_title">Record Detail</string>
+    <string name="cdr_detail_number">Number</string>
+    <string name="cdr_detail_name">Contact</string>
+    <string name="cdr_detail_time">Time</string>
+    <string name="cdr_detail_duration">Duration</string>
+    <string name="cdr_detail_status">Status</string>
+    <string name="cdr_detail_type">Type</string>
+    <string name="cdr_path_queue">Queue</string>
+    <string name="cdr_path_ring_group">Ring Group</string>
+    <string name="cdr_path_ivr">IVR</string>
+    <string name="cdr_detail_dod">DOD Number</string>
+    <string name="cdr_status_incoming">Incoming</string>
+    <string name="cdr_status_missed">Missed</string>
+    <string name="cdr_status_outgoing">Outgoing</string>
+    <!-- cdr_call 复用既有 key（line 130） -->
+    <string name="cdr_delete_forbidden">This record cannot be deleted</string>
+    <!-- 首页话单类型下拉（对齐标准版 getCdrTypes；队列项仅在 PBX 开启队列话单时出现） -->
+    <string name="cdr_type_all">All</string>
+    <string name="cdr_type_personal">Personal</string>
+    <string name="cdr_type_personal_miss">Missed</string>
+    <string name="cdr_type_queue">Queue</string>
+    <string name="cdr_type_queue_miss">Queue Missed</string>
+    <string name="cdr_type_queue_incoming">Queue Incoming</string>
+
 </resources>

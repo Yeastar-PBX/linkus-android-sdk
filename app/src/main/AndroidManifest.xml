@@ -40,6 +40,9 @@
         <activity
             android:name=".conference.ConferenceListActivity"
             android:exported="false" />
+        <activity
+            android:name=".cdr.CdrDetailActivity"
+            android:exported="false" />
 
         <meta-data
             android:name="GETUI_APPID"

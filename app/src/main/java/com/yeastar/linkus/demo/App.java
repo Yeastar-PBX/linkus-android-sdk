@@ -19,6 +19,7 @@ import com.yeastar.linkus.demo.base.BaseActivityLifecycleCallbacks;
 import com.yeastar.linkus.demo.call.CallManager;
 import com.yeastar.linkus.demo.conference.ConferenceManager;
 import com.yeastar.linkus.demo.eventbus.CallLogChangeEvent;
+import com.yeastar.linkus.demo.eventbus.CdrOnlineChangeEvent;
 import com.yeastar.linkus.demo.eventbus.RegisterStateEvent;
 import com.yeastar.linkus.demo.utils.NotificationUtils;
 import com.yeastar.linkus.demo.utils.Utils;
@@ -27,6 +28,7 @@ import com.yeastar.linkus.service.base.YlsBaseManager;
 import com.yeastar.linkus.service.base.YlsInitConfig;
 import com.yeastar.linkus.service.callback.RequestCallback;
 import com.yeastar.linkus.service.callback.SdkCallback;
+import com.yeastar.linkus.service.cdr.YlsCdrOnlineManager;
 import com.yeastar.linkus.utils.SPUtil;
 
 import org.greenrobot.eventbus.EventBus;
@@ -71,6 +73,9 @@ public class App extends Application {
             initHonorPush(getApplicationContext());
 
             ToastUtils.init(this, new MToastStyle());
+            // 在线 CDR WS 事件（20050/20067/20161）→ EventBus，对齐上面 CallLogChangeEvent 的转发模式
+            YlsCdrOnlineManager.getInstance().setCdrOnlineCallback(this, (eventCode, data) ->
+                    EventBus.getDefault().post(new CdrOnlineChangeEvent(eventCode)));
             YlsBaseManager.getInstance().setSdkCallback(new SdkCallback() {
                 //cdr变更通知
                 @Override

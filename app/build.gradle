@@ -65,7 +65,7 @@ android {
 dependencies {
 
     implementation files('libs/vivo_pushSDK_v4.0.0.0_500.aar')
-    implementation files('libs/linkus-sdk-1.2.16.aar')
+    implementation files('libs/linkus-sdk-1.2.17.aar')// 1.2.17: +在线CDR（YlsCdrOnlineManager/vo/CdrOnlineCallback + YlsBase.goApiOperateBlock + YlsCall 未读数 + 20050/20067/20161 case）
 //    implementation project(':linkus-sdk-android')
     implementation files('libs/wcdb-room.aar')
     implementation 'com.tencent.wcdb:wcdb-android:1.0.8'

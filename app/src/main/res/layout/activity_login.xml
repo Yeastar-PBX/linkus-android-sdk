@@ -17,7 +17,7 @@
         android:layout_marginTop="48dp"
         android:hint="@string/prompt_user"
         android:selectAllOnFocus="true"
-        android:text="1002"
+        android:text="1000"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -29,7 +29,7 @@
         android:layout_marginTop="8dp"
         android:hint="@string/prompt_password"
         android:selectAllOnFocus="true"
-        android:text="eyJleHBpcmUiOjAsInNpZ24iOiJqL0N3SXFlcGM4K01vSWdLbzl3UWhoY3VOZ2tvbjh4RUh6alpVRFdPUmNrPSIsInVzZXJuYW1lIjoiMTAwMiIsInZlcnNpb24iOiIxLjAifQ__"
+        android:text="eyJleHBpcmUiOjAsInNpZ24iOiI1RGxqNXhYTDlxeTIwRGthTnFETXNDNHdhU0J2SHFLcHRxeDBGN2h4VDZjPSIsInVzZXJuYW1lIjoiMTAwMCIsInZlcnNpb24iOiIxLjAifQ__"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/et_username" />
@@ -41,7 +41,7 @@
         android:layout_marginTop="8dp"
         android:hint="@string/prompt_locale_ip"
         android:selectAllOnFocus="true"
-        android:text="192.168.22.155"
+        android:text="10.10.22.21"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/et_password" />
